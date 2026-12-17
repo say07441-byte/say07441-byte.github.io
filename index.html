@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyeonseo An portfolio prototype</title>
+<meta name="claude:search" content="Interactive prototype of a minimal portfolio for a 3D designer focused on creature modeling and Houdini FX, on an off-white background. Visitors watch a montage of work clips, then browse 16:9 work thumbnails grouped into FX and R&D with a sticky category sidebar; hovering plays a short silent preview and reveals the title and solver tag. Every work opens its own case-study page with full video, overview and process passes, plus an info page, in an editorial Psyop-like style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Noto+Sans+KR:wght@400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="a/hero_poster.webp">
+<style>
+:root{color-scheme:light;--bg:#FAFAF8;--ink:#111;--mute:#8A8A8A;--line:rgba(0,0,0,.08);--box:#ECECE8;--px:40px;--sec:96px;--gap:24px;--ease:cubic-bezier(.22,.61,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+p{margin:0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.mute{color:var(--mute)}
+.pad{padding-inline:var(--px)}
+.sec{margin-top:var(--sec)}
+.label{margin:0 0 var(--gap)}
+.view{display:none}.view.on{display:block;animation:fade .5s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:768px){:root{--px:16px;--sec:56px;--gap:16px}body{font-size:14px}.mono{font-size:11px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-inline:var(--px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header nav{justify-self:end;display:flex;gap:24px}
+header a{position:relative}
+header a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+header a:hover::after,header a[aria-current]::after{transform:scaleX(1)}
+@media(max-width:768px){header{height:48px;grid-template-columns:1fr 1fr}header .role{display:none}}
+</style>
+<header>
+  <a href="#index">hyeonseo an</a>
+  <span class="role mute">3d designer — creature &amp; houdini fx</span>
+  <nav><a href="#info" data-nav="info">info</a></nav>
+</header>
+
+<!-- INDEX -->
+<main id="v-index" class="view">
+<style>
+.hero{position:relative;aspect-ratio:16/9;background:var(--box);overflow:hidden}
+.hero video,.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero.port video{object-fit:contain}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+@media(max-width:768px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--box);cursor:none}
+.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease),opacity .4s var(--ease)}
+.card video{opacity:0}
+.card.playing video{opacity:1}
+.card .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 45%),linear-gradient(to bottom,rgba(0,0,0,.35),rgba(0,0,0,0) 30%);opacity:0;transition:opacity .4s var(--ease)}
+.card .t{position:absolute;color:#fff;opacity:0;transform:translateY(8px);transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.card .tl{left:16px;top:14px}.card .bl{left:16px;bottom:14px;display:flex;gap:12px;align-items:baseline}
+.card:hover img,.card:hover video,.card:focus-visible img{transform:scale(1.03)}
+.card:hover .shade,.card:focus-visible .shade{opacity:1}
+.card:hover .t,.card:focus-visible .t{opacity:1;transform:none}
+.card:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (hover:none),(pointer:coarse){.card{cursor:pointer}.card .shade{opacity:1;background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0) 45%)}.card .t.bl{opacity:1;transform:none}}
+.works{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--gap)}
+.side{position:sticky;top:80px;align-self:start;display:grid;gap:12px}
+.side nav{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.side button{all:unset;cursor:pointer;color:var(--mute);transition:color .2s}
+.side button:hover,.side button[aria-current]{color:var(--ink)}
+.side button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+.cat+.cat{margin-top:var(--sec)}
+.card.wide{grid-column:1/-1}
+@media(max-width:768px){.works{grid-template-columns:minmax(0,1fr)}
+ .side{top:48px;z-index:15;margin-inline:calc(var(--px)*-1);padding:10px var(--px);background:var(--bg);border-bottom:1px solid var(--line);gap:0}
+ .side>p{display:none}.side nav{display:flex;gap:20px;border:0;padding:0;overflow-x:auto;white-space:nowrap}}
+.cursor{position:fixed;left:0;top:0;z-index:30;pointer-events:none;color:#fff;mix-blend-mode:difference;opacity:0;transition:opacity .2s}
+.cursor.on{opacity:1}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:var(--sec);padding:24px var(--px);border-top:1px solid var(--line)}
+footer span{display:flex;gap:20px}
+</style>
+  <section class="hero" aria-label="work montage">
+    <img src="a/hero_poster.webp" alt="" width="1920" height="1080">
+    <video class="auto" muted loop playsinline preload="none" data-src="a/hero.mp4" data-src-m="a/hero_m.mp4" poster="a/hero_poster.webp"></video>
+  </section>
+  <div class="sec pad works">
+    <aside class="side mono" aria-label="categories">
+      <p class="mute">category</p>
+      <nav id="side"></nav>
+    </aside>
+    <div id="cats"></div>
+  </div>
+  <footer class="mono mute"><span>© 2026 hyeonseo an</span><span><a href="mailto:say07441@gmail.com">email ↗</a><a href="https://www.instagram.com/hyeonseo_floor67">instagram ↗</a></span></footer>
+  <div class="cursor mono" id="cursor">( view )</div>
+</main>
+
+<!-- WORK DETAIL (one template, filled per work) -->
+<main id="v-work" class="view">
+<style>
+.intro{display:grid;grid-template-columns:4fr 8fr;gap:var(--gap)}
+.metas{display:grid;gap:20px;align-content:start}
+.over{display:grid;gap:14px;max-width:68ch;align-content:start}
+.media{display:grid;gap:var(--gap)}
+.c1{grid-template-columns:minmax(0,1fr)}.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fig{margin:0}
+.fig img,.fig video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--box)}
+.port .fig img,.port .fig video{aspect-ratio:9/16}
+.fig figcaption{margin-top:10px}
+.fig.reel{max-width:480px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:var(--sec);padding:32px var(--px);border-top:1px solid var(--line)}
+.pager a span{color:var(--mute)}
+@media(max-width:768px){.intro{grid-template-columns:minmax(0,1fr)}.intro .over{order:-1}.metas{border-top:1px solid var(--line);padding-top:var(--gap)}.c3,.c2{grid-template-columns:minmax(0,1fr)}.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.pager{padding-block:24px}.pager .nm{display:none}}
+</style>
+  <section class="hero" id="wHero"></section>
+  <section class="sec pad intro">
+    <div class="metas" id="wMeta"></div>
+    <div class="over" id="wOver"></div>
+  </section>
+  <div id="wSecs"></div>
+  <nav class="pager mono" id="wPager"></nav>
+</main>
+
+<!-- INFO -->
+<main id="v-info" class="view">
+<style>
+.col{max-width:560px;padding-block:120px;display:grid;gap:40px}
+.blk{display:grid;gap:4px}
+.col hr{border:0;border-top:1px solid var(--line);margin:0;width:100%}
+@media(max-width:768px){.col{padding-block:64px;gap:32px}}
+</style>
+  <div class="pad"><div class="col">
+    <div class="blk" style="gap:16px">
+      <p>3d designer based in korea, focused on creature modeling and houdini fx. i sculpt and look-dev creatures, and build simulation-driven effects — flip, rbd, pyro, pop — for cinematic shots.</p>
+      <p class="mute">크리쳐 모델링과 후디니 FX를 중심으로 작업하는 3D 디자이너입니다. 스컬프팅·룩뎁부터 시뮬레이션 기반 FX까지, 하나의 샷을 완성하는 파이프라인 전반을 다룹니다.</p>
+    </div>
+    <hr>
+    <div class="blk"><p class="mono mute">tools</p><p>houdini, zbrush, substance painter, nuke, blender, cinema 4d</p></div>
+    <div class="blk"><p class="mono mute">contact</p><p>email — <a href="mailto:say07441@gmail.com">say07441@gmail.com</a></p><p>instagram — <a href="https://www.instagram.com/hyeonseo_floor67" style="overflow-wrap:anywhere">https://www.instagram.com/hyeonseo_floor67</a></p><p>tel — <a href="tel:+821024430744">+82 10 2443 0744</a></p></div>
+  </div></div>
+</main>
+
+<script>
+{
+// ---------- data: page order = fx (first item is the lead card), then r&d ----------
+const W=[
+ {cat:'fx',id:'wormmon',t:'Wormmon',tag:'creature / muscle sim',role:'creature modeling, muscle & tissue simulation, fx, look-dev',tools:'zbrush, substance painter, houdini, karma, nuke',
+  d:'a worm-like creature built for a short cinematic shot. the body runs on a muscle and tissue simulation in houdini: bones drive muscle axes, axis contraction is turned into muscle activation, and skin and fat layers are simulated on top before blending back onto the animation. the creature splashes through a flip pond with whitewater, and environment, creature, whitewater and lighting passes are rendered separately in karma.',
+  s:[{l:'turnaround',c:1,i:[['x_worm_turn','turnaround']]},
+     {l:'breakdown',c:1,i:[['x_worm_bd','no-texture breakdown']]},
+     {l:'process',c:2,i:[['i_worm_bd1','texture & look-dev'],['i_worm_bd2','sculpt (clay)'],['i_worm_bd3','simulation & lighting'],['i_worm_bd4','final comp']]},
+     {l:'render passes',c:3,i:[['i_worm_ENV','environment'],['i_worm_mon','creature'],['i_worm_WW','whitewater'],['i_worm_fog','fog'],['i_worm_Mblur','motion blur'],['i_worm_final','final']]}]},
+ {cat:'fx',id:'ocean',t:'Ocean',tag:'flip / whitewater',role:'fx simulation, lighting, rendering',tools:'houdini, karma, nuke',
+  d:'a top-down shot of waves breaking around a rocky coastline. layered ocean spectra drive the base surface, a flip wave tank handles the water around the rocks, and whitewater builds the foam patterns. water outside the tank is rendered with karma\'s ocean procedural.',
+  s:[{l:'simulation passes',c:3,i:[['i_ocean_base','base surface'],['x_ocean_flip','flip sim'],['x_ocean_ww','whitewater']]},
+     {l:'stills',c:3,i:[1,2,3,4,5,6].map(n=>['i_ocean'+n,'still 0'+n])}]},
+ {cat:'fx',id:'boat',t:'Boat Animation',tag:'ocean / flip',lab:'tutorial',src:'based on a sidefx ocean tutorial',role:'fx simulation, lighting, rendering',tools:'houdini, karma, after effects',
+  d:'a boat crossing a stormy ocean. built on the sidefx ocean workflow and extended with separate wave tanks per camera angle, an extra splash flip sim, spray mist and rain layers, rendered as multiple karma passes.',
+  s:[{l:'camera passes',c:2,i:[['x_boat_cc1','close cam 01'],['x_boat_cc1s','close cam 01 — showreel cut'],['x_boat_ccs','close cam — showreel cut'],['x_boat_cc2','close cam 02 — boat & ocean']]}]},
+ {cat:'fx',id:'gog',t:'GOG',tag:'cinematic / fx',src:'punisher challenge entry',role:'3d cinematic, fx, lighting',tools:'houdini, karma, after effects',port:1,
+  d:'gauntlet of gods, a vertical cinematic made as an entry for the punisher challenge, an international 3d challenge. the shot is built from layered effects — staff and swing particle trails, ground smoke, dust and a dome of embers — using several pop and pyro simulations, and rendered as separate karma passes.',
+  s:[{l:'showreel',c:1,port:1,i:[['x_gog_reel','showreel — sound on','reel']]},
+     {l:'render passes',c:4,port:1,i:[['x_gog_raw','raw render'],['x_gog_karma','karma render settings'],['x_gog_karma2','karma render settings 02'],['i_gog_mainfx','main fx frame']]}]},
+ {cat:'fx',id:'demonflash',t:'Demon_flash',tag:'pyro / rbd',role:'fx',tools:'houdini, karma, nuke',
+  d:'a character effect shot: lightning particles wrap around the character, a meteor pyro strikes, and the impact breaks the ground into rbd debris with dust. character, trail, meteor and environment are rendered as separate karma passes.',s:[]},
+ {cat:'fx',id:'explose',t:'demon_explose',tag:'pyro',lab:'course',src:'voxyde course',role:'fx',tools:'houdini, karma, nuke',
+  d:'a character dissolving into particles and smoke. particle, trail and shadow volumes are simulated separately and rendered as karma passes. made while following a voxyde course.',s:[]},
+ {cat:'fx',id:'bankai',t:'bankai_render',tag:'fx',lab:'course',src:'voxyde course',role:'fx',tools:'houdini, karma, nuke',
+  d:'an energy-release shot with a pyro beam, lightning, rbd ground destruction with debris smoke, and a vellum cloth sim on the kimono. made while following a voxyde course.',s:[]},
+ {cat:'fx',id:'waterfall',t:'water_fall',tag:'flip',lab:'course',src:'rebelway course',role:'fx simulation, lighting, rendering',tools:'houdini, karma, nuke',
+  d:'a waterfall split into three flip simulations — the main fall, sheeting water over the rocks and the pool below — with whitewater, a mist pyro sim and wetness on the rocks. rendered at 4k. made while following a rebelway course.',s:[]},
+ {cat:'fx',id:'cinema',t:'Wormmon Live-Action',tag:'live-action / comp',role:'creature fx, water simulation, keying, compositing',tools:'houdini, karma, nuke',
+  d:'a live-action vfx shot: two soldiers sprint out of a river while the cg creature breaches the water behind them. the creature and its water interaction — splash, spray and mist, and its reflection on the river — are simulated and rendered in houdini and karma, the actors are keyed out of the plate, and every layer is composited back into the live-action footage.',
+  s:[{l:'comp breakdown — original / raw / final',c:1,i:[['x_cine_reel','breakdown — sound on','sound']]},
+     {l:'final comp',c:2,i:[['i_cine_comp1','final comp 01'],['i_cine_comp2','final comp 02']]},
+     {l:'plate & render passes',c:3,i:[['i_cine_raw1','live-action plate'],['i_cine_raw2','creature'],['i_cine_raw3','splash'],['i_cine_raw4','spray & mist'],['i_cine_raw5','reflection'],['x_cine_key','actor keying matte']]}]},
+ {cat:'rnd',id:'particle',t:'particle_wave',tag:'pop',role:'fx',tools:'houdini, karma',d:'a particle study: points generated from a volume and shaped into a moving wave, rendered at 4k.',s:[]},
+ {cat:'rnd',id:'heart',t:'heartparticle',tag:'pop',role:'fx',tools:'houdini',d:'a particle study shaping points into a heart form.',s:[]},
+ {cat:'rnd',id:'monster',t:'monster.Distruction',tag:'rbd / pyro',role:'fx simulation',tools:'houdini, karma',d:'a destruction test on a monster model: material fracture with clustered pieces simulated in bullet, plus separate large and small dust pyro sims.',s:[]},
+ {cat:'rnd',id:'potal',t:'PotalFX',tag:'pop / fx',role:'fx',tools:'houdini, karma',d:'a portal effect: a pyro smoke sim shaped with custom volume noise, with spark particles carried through the smoke.',s:[]},
+];
+W.forEach((w,i)=>w.n=String(i+1).padStart(2,'0'));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+// ---------- index ----------
+const card=(w,big)=>`<a class="card${big?' wide':''}" href="#w-${w.id}" aria-label="${esc(w.n+' '+w.t)}">
+ <img src="a/t_${w.id}.webp" srcset="a/t_${w.id}_s.webp 800w, a/t_${w.id}.webp 1600w" sizes="${big?'100vw':'(max-width:768px) 100vw, 50vw'}" alt="" width="1600" height="900" loading="${big?'eager':'lazy'}" decoding="async">
+ <video muted loop playsinline preload="none" data-src="a/p_${w.id}.mp4"></video>
+ <span class="shade"></span><span class="t tl mono">${esc(w.tag)}${w.lab?' · '+w.lab:''}</span>
+ <span class="t bl"><span class="mono">${w.n}</span><span>${esc(w.t)}</span></span></a>`;
+const CATS=[['fx','fx — cinematic'],['rnd','r&d']];
+$('cats').innerHTML=CATS.map(([c,l])=>{const ws=W.filter(w=>w.cat===c);
+  return `<section class="cat" id="cat-${c}"><p class="label mono mute">${esc(l)} (${ws.length})</p><div class="grid">${ws.map((w,i)=>card(w,c==='fx'&&i===0)).join('')}</div></section>`}).join('');
+$('side').innerHTML=`<button data-go="all">all (${W.length})</button>`+CATS.map(([c,l])=>`<button data-go="${c}">${esc(l)} (${W.filter(w=>w.cat===c).length})</button>`).join('');
+const sideBtns=[...document.querySelectorAll('#side button')];
+const mark=c=>sideBtns.forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===c));
+sideBtns.forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.go==='all'?document.querySelector('.works'):$('cat-'+b.dataset.go);
+  scrollTo({top:t.getBoundingClientRect().top+scrollY-(innerWidth<=768?100:80),behavior:calm?'auto':'smooth'})}));
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mark(e.target.id.slice(4))}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('.cat').forEach(s=>spy.observe(s));mark('fx');
+
+// ---------- video helpers ----------
+const canHover=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const small=matchMedia('(max-width:768px)').matches||navigator.connection?.saveData;
+const load=v=>{if(!v.src&&v.dataset.src)v.src=(small&&v.dataset.srcM)||v.dataset.src};
+const play=v=>{load(v);const p=v.play();if(p)p.catch(()=>{})};
+
+// autoplay: hero + detail videos play only while visible, view open, tab visible
+const vis=new Map();
+const autoIO=new IntersectionObserver(es=>es.forEach(e=>{vis.set(e.target,e.isIntersecting);sync(e.target)}),{threshold:.25});
+const sync=v=>{const open=v.closest('.view')?.classList.contains('on');if(!calm&&open&&vis.get(v)&&!document.hidden)play(v);else if(!v.paused)v.pause()};
+const watch=root=>root.querySelectorAll('video.auto').forEach(v=>autoIO.observe(v));
+watch(document);
+document.addEventListener('visibilitychange',()=>document.querySelectorAll('video.auto').forEach(sync));
+
+// hover previews: one at a time; clips near the viewport are prefetched one by one when idle
+let cur=null;const cursor=$('cursor');
+const queue=[];let busy=false;
+const next=()=>{if(busy||!queue.length)return;const v=queue.shift();if(v.src){next();return}busy=true;v.preload='auto';load(v);
+  const done=()=>{busy=false;(window.requestIdleCallback||setTimeout)(next)};v.addEventListener('canplaythrough',done,{once:true});v.addEventListener('error',done,{once:true})};
+const preIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){queue.push(e.target);preIO.unobserve(e.target);next()}}),{rootMargin:'200px'});
+document.querySelectorAll('.card').forEach(c=>{
+  const v=c.querySelector('video');
+  v.addEventListener('playing',()=>c.classList.add('playing'));
+  if(!canHover||calm)return;
+  if(!navigator.connection?.saveData)preIO.observe(v);
+  c.addEventListener('pointerenter',()=>{if(cur&&cur!==v)cur.pause();cur=v;play(v);cursor.classList.add('on')});
+  c.addEventListener('pointerleave',()=>{v.pause();c.classList.remove('playing');setTimeout(()=>{if(v.paused)v.currentTime=0},400);cursor.classList.remove('on')});
+});
+if(canHover)addEventListener('pointermove',e=>{cursor.style.transform=`translate(${e.clientX+14}px,${e.clientY+14}px)`},{passive:true});
+
+// ---------- detail ----------
+const item=([src,cap,kind])=>{if(kind==='sound')return `<figure class="fig"><video controls playsinline preload="none" src="a/${src}.mp4" poster="a/${src}_poster.webp"></video><figcaption class="mono mute">${esc(cap)}</figcaption></figure>`;
+  if(kind==='reel')return `<figure class="fig reel"><video controls playsinline preload="none" src="a/${src}.mp4" poster="a/i_${src.slice(2)}_poster.webp"></video><figcaption class="mono mute">${esc(cap)}</figcaption></figure>`;
+  const isV=src.startsWith('x_');
+  const m=isV?`<video class="auto" muted loop playsinline preload="none" data-src="a/${src}.mp4" poster="a/${src}_poster.webp"></video>`:`<img src="a/${src}.webp" alt="${esc(cap)}" loading="lazy" decoding="async">`;
+  return `<figure class="fig">${m}<figcaption class="mono mute">${esc(cap)}</figcaption></figure>`};
+const renderWork=w=>{
+  const i=W.indexOf(w),prev=W[(i-1+W.length)%W.length],nxt=W[(i+1)%W.length];
+  const h=$('wHero');h.classList.toggle('port',!!w.port);
+  h.innerHTML=`<video class="auto" muted loop playsinline preload="none" data-src="a/v_${w.id}.mp4" poster="a/t_${w.id}.webp"></video>`;
+  $('wMeta').innerHTML=[['category',w.cat==='fx'?'fx — cinematic':'r&d'],...(w.src?[['source',w.src]]:[]),['role',w.role],['tools',w.tools],['year','2026']].map(([k,v])=>`<div><p class="mono mute">${k}</p><p>${esc(v)}</p></div>`).join('');
+  $('wOver').innerHTML=`<p>${w.n} — ${esc(w.t)}</p><p class="mute">${esc(w.d)}</p><p class="mono mute">draft copy — review and edit before publishing.</p>`;
+  $('wSecs').innerHTML=w.s.map(s=>`<section class="sec pad${s.port?' port':''}"><p class="label mono mute">${esc(s.l)}</p><div class="media c${s.c}">${s.i.map(item).join('')}</div></section>`).join('');
+  $('wPager').innerHTML=`<a href="#w-${prev.id}">← <span class="nm">${esc(prev.t)}</span></a><a href="#w-${nxt.id}"><span class="nm">${esc(nxt.t)}</span> →</a>`;
+  watch($('v-work'));
+};
+
+// ---------- routing ----------
+let view='',indexY=0;
+const route=()=>{
+  if(view==='index')indexY=scrollY;
+  const h=location.hash.slice(1);
+  const w=h.startsWith('w-')&&W.find(x=>'w-'+x.id===h);
+  const name=w?'work':(h==='info'?'info':'index');
+  if(w)renderWork(w);
+  ['index','work','info'].forEach(n=>$('v-'+n).classList.toggle('on',n===name));
+  document.querySelectorAll('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===name));
+  document.querySelectorAll('.view:not(.on) video').forEach(v=>v.pause());
+  if(cur){cur.pause();cur=null}cursor.classList.remove('on');
+  const y=name==='index'?indexY:0;view=name;
+  requestAnimationFrame(()=>{scrollTo(0,y);document.querySelectorAll('video.auto').forEach(sync)});
+};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
